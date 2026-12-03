@@ -89,6 +89,98 @@
   border-radius: 10px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
+/* ============ 统一商品图标组件（GoodsIcon） ============ */
+.GoodsIcon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+
+  &-img,
+  &-video,
+  /* @deprecated 兼容历史旧插件自定义类名选择器 */
+  .logo-img,
+  .logo-video {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  &-fa {
+    font-size: 2.5em;
+    color: var(--primary-color);
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  &-badge {
+    width: 65%;
+    height: 65%;
+    max-width: 80px;
+    max-height: 80px;
+    aspect-ratio: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 1.6em;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    i {
+      line-height: 1;
+    }
+  }
+
+  &-fallback {
+    font-size: 2em;
+    color: var(--muted-color);
+    line-height: 1;
+  }
+
+  &-extIcon {
+    width: 60%;
+    height: 60%;
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 1.5em;
+    background-size: cover;
+    background-position: center;
+  }
+
+  &-class {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    word-break: break-all;
+    padding: 0 4px;
+  }
+
+  &--preview {
+    flex-direction: column;
+    gap: 6px;
+
+    .GoodsIcon-caption {
+      font-size: 12px;
+      color: var(--muted-more-color);
+      word-break: break-all;
+      text-align: center;
+      line-height: 1.2;
+    }
+  }
+}
+
 .StoreAdminItem-icon {
   width: 72px;
   height: 72px;
@@ -99,20 +191,18 @@
   background: var(--body-bg);
   border-radius: 8px;
   overflow: hidden;
-}
-.StoreAdminItem-icon img,
-.StoreAdminItem-icon video {
-  max-width: 64px;
-  max-height: 64px;
-  object-fit: contain;
-}
-.StoreAdminItem-icon .StoreIconClassPreview {
-  max-width: 64px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: center;
-  word-break: break-all;
+
+  img,
+  video,
+  /* @deprecated 兼容历史未重构商品扩展插件（如 flarum-ext-store-invite）手写 .logo-img / .logo-video */
+  .logo-img,
+  .logo-video {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
 }
 .StoreAdminItem-iconPlaceholder {
   font-size: 26px;
@@ -184,6 +274,16 @@
 .StoreAdminItem-meta > span b {
   color: var(--text-color);
   font-weight: 600;
+}
+.StoreAdminItem-soldOutBadge {
+  margin-left: 4px;
+  display: inline-block;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border-radius: 4px;
 }
 .StoreAdminItem-actions {
   display: flex;
@@ -326,6 +426,20 @@
   color: var(--primary-color);
   background: color-mix(in srgb, var(--primary-color) 14%, transparent);
   overflow: hidden;
+
+  .GoodsIcon-fa,
+  .GoodsIcon-fallback {
+    font-size: 22px;
+    color: inherit;
+  }
+
+  .GoodsIcon-badge {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    font-size: 20px;
+    box-shadow: none;
+  }
 }
 .StoreConfirmIcon img,
 .StoreConfirmIcon video {
@@ -609,6 +723,82 @@
   flex-shrink: 0;
   align-self: flex-start;
 }
+
+/* Font Awesome 图标颜色与背景徽章调色栏 */
+.StoreAdminColorBar {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted-color);
+}
+
+.StoreAdminColorItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  cursor: pointer;
+
+  input[type='color'] {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--control-bg);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+}
+
+/* 库存辅助与销量透视看板 */
+.StoreAdminStockHelper {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.StoreAdminStockInsight {
+  font-size: 12px;
+  color: var(--muted-color);
+  background: var(--body-bg);
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--control-bg);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  b {
+    color: var(--text-color);
+  }
+}
+
+.StoreAdminStockQuickButtons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+
+  .Button {
+    padding: 1px 8px;
+    font-size: 11px;
+    height: 22px;
+    line-height: 20px;
+    background: var(--control-bg);
+    border: 1px solid transparent;
+
+    &:hover {
+      background: var(--primary-color);
+      color: #ffffff;
+    }
+  }
+}
+
 .StoreGoodsModal .StoreAdminInline .FormControl {
   flex: 1;
   min-width: 0;

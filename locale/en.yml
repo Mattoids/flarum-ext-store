@@ -18,6 +18,12 @@ mattoid-store:
       goods-price: Price
       goods-stock: Stock
       goods-stock-help: "0 means out of stock. Use -99 for unlimited stock."
+      goods-sold-count: Total Sales
+      goods-active-count: Active Users
+      goods-active-count-unit: "{count} users"
+      goods-total-stock: Total Issued
+      goods-stock-sold-out: Sold Out
+      goods-stock-set-unlimited: Set Unlimited
       goods-discount: Discount(%)
       goods-discount-limit: Discount limit
       goods-discount-limit-unit: Unit
@@ -56,7 +62,10 @@ mattoid-store:
       section-plugin: Plugin Settings
       section-item: Item Settings
       section-icon: Icon
-      goods-icon-hint: Supports an image URL, video URL, or decoration style class (e.g. username color class)
+      goods-icon-hint: Supports an image URL, video URL, Font Awesome icon (e.g. fas fa-gift #f59e0b), or decoration style class
+      goods-icon-fa-color: Icon Color
+      goods-icon-fa-bg: Badge Background
+      goods-icon-color-reset: Reset Color
       goods-purchase-limit-enable: Enable purchase limit
       goods-purchase-limit-count: Limit per period
       goods-purchase-limit-period: 'Limit period (0: lifetime limit)'
@@ -133,6 +142,7 @@ mattoid-store:
       goods-renewed: 'Your goods "{title}" has been auto-renewed. View your money history'
 
     error:
+      permission-denied: You do not have permission to access this user's store data
       insufficient-inventory: Insufficient inventory
       user-balance-low: Insufficient user balance
       limit-outtime-required: 'Limited-time goods must have a validity period greater than 0 days'
@@ -220,12 +230,15 @@ mattoid-store:
     item-use-type-consumable: Consumable item
     item-use-type-limit: Time-limited item
     backpack-use: Use
+    backpack-use-confirm: Are you sure you want to use this item?
     backpack-cancel-use: Cancel use
+    backpack-cancel-use-confirm: Are you sure you want to stop using this item?
     backpack-remaining: "{count} remaining"
     backpack-equip: Equip
     backpack-unequip: Unequip
     backpack-in-use: In use
     backpack-cancel-subscribe: Cancel subscription
+    backpack-cancel-subscribe-confirm: After canceling, this item will not auto-renew upon expiration and auto-renewal cannot be re-enabled from your backpack. Are you sure?
     backpack-cancel-subscribe-success: 'Subscription of "{title}" canceled. It will expire and be removed from your backpack when due.'
     backpack-empty: Your backpack is empty
     backpack-use-fail: Operation failed, please try again later

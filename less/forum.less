@@ -88,19 +88,29 @@
 }
 
 /* 商品卡片网格 */
+.StoreUserPage-content,
+.StorePage-results {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .Store-Body {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   padding: 4px 0 16px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .storeItemContainer {
   position: relative;
-  width: 250px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   height: 330px;
-  border: none;
   padding: 16px;
   cursor: pointer;
   border-radius: 12px;
@@ -115,19 +125,51 @@
   -ms-user-select: none;
   user-select: none;
   margin: 0;
-  display: inline-block;
+  display: block;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .storeItemContainer:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
 }
-@media (max-width: 576px) {
+@media @tablet {
+  .Store-Body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media @phone {
+  .Store-Body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
   .storeItemContainer {
-    width: 100%;
-    max-width: 320px;
     height: auto;
-    min-height: 300px;
+    min-height: 230px;
+    padding: 12px;
+  }
+  .itemTitle {
+    font-size: 14px;
+    height: 40px;
+  }
+  .StoreItem-icon {
+    height: 84px;
+    margin: 6px 0;
+  }
+  .StoreItem-footer {
+    gap: 4px;
+    padding-top: 8px;
+  }
+  .price {
+    font-size: 15px;
+  }
+  .StoreItem-stock,
+  .StoreItem-type {
+    font-size: 11px;
+  }
+}
+@media (max-width: 359px) {
+  .Store-Body {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -172,22 +214,140 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+/* ============ 统一商品图标组件（GoodsIcon） ============ */
+.GoodsIcon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+
+  &-img,
+  &-video,
+  /* @deprecated 兼容历史旧插件自定义类名选择器 */
+  .logo-img,
+  .logo-video {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  &-fa {
+    font-size: 2.8em;
+    color: var(--primary-color);
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  &-badge {
+    width: 65%;
+    height: 65%;
+    max-width: 80px;
+    max-height: 80px;
+    aspect-ratio: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 1.6em;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    i {
+      line-height: 1;
+    }
+  }
+
+  &-fallback {
+    font-size: 2.2em;
+    color: var(--muted-color);
+    line-height: 1;
+  }
+
+  &-extIcon {
+    width: 60%;
+    height: 60%;
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 1.5em;
+    background-size: cover;
+    background-position: center;
+  }
+
+  &-class {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    word-break: break-all;
+    padding: 0 4px;
+  }
+
+  &--preview {
+    flex-direction: column;
+    gap: 6px;
+
+    .GoodsIcon-caption {
+      font-size: 12px;
+      color: var(--muted-more-color);
+      word-break: break-all;
+      text-align: center;
+      line-height: 1.2;
+    }
+  }
+}
+
 .StoreItem-icon {
   height: 115px;
+  min-width: 0;
+  max-width: 100%;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 12px 0;
+  overflow: hidden;
+
+  img,
+  video,
+  /* @deprecated 兼容历史未重构商品扩展插件（如 flarum-ext-store-invite）手写 .logo-img / .logo-video */
+  .logo-img,
+  .logo-video {
+    max-width: 105px;
+    max-height: 115px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+  }
 }
-.StoreItem-icon img,
-.StoreItem-icon video {
+
+/**
+ * @deprecated 历史旧扩展兼容垫片
+ * 兜底兼容历史第三方商品扩展（如旧版邀请卡等）自定义模板中的 .logo-img / .logo-video 图标防溢出；
+ * 计划在未来主版本移除，第三方扩展应迁移至标准 <GoodsIcon /> 组件。
+ */
+.logo-img,
+.logo-video {
   max-width: 105px;
   max-height: 115px;
   width: auto;
   height: auto;
   object-fit: contain;
   border-radius: 8px;
+}
+.StoreItem:hover .GoodsIcon-fa,
+.StoreItem:hover .GoodsIcon-badge {
+  transform: scale(1.08);
 }
 .StoreItem-desc {
   font-size: 13px;
@@ -298,14 +458,19 @@
     background: var(--body-bg);
     border-radius: 8px;
     overflow: hidden;
-  }
-  .StoreBox-summaryIcon img,
-  .StoreBox-summaryIcon video {
-    max-width: 64px;
-    max-height: 64px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+
+    img,
+    video,
+    /* @deprecated 兼容历史扩展手写类名 */
+    .logo-img,
+    .logo-video {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+    }
   }
   .StoreBox-summaryInfo {
     min-width: 0;
@@ -381,9 +546,9 @@
 
 /* ============ 记录卡片（赠送记录 / 开启记录）：网格卡片，每行最多 3 个 ============ */
 .StoreRecordGrid {
-  // 父容器 .Store-Body 是 flex 布局，网格必须显式占满整行，
-  // 否则 flex item 宽度按内容收缩，网格退化为单列
+  // 兜底：若外层仍包裹在 .Store-Body（flex/grid）内，确保占据整行
   flex: 1 1 100%;
+  grid-column: 1 / -1;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -505,6 +670,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
+  max-width: 100%;
   cursor: default;
 }
 .BackpackItem .itemTitle {
@@ -517,6 +684,9 @@
   color: var(--muted-color);
   line-height: 1.5;
   min-height: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .BackpackItem-info .color-green {
   color: var(--alert-success-color, #7bc17c);
@@ -534,7 +704,71 @@
   color: var(--muted-color);
   font-size: 28px;
 }
-/* 赠送确认按钮行（与 admin.less 的 .StoreConfirmActions 等价） */
+.BackpackItem-iconPlaceholder--custom {
+  color: var(--primary-color);
+  font-size: 32px;
+}
+/* 确认弹窗（取消订阅 / 消耗品使用 / 赠送确认，与 admin.less 风格一致） */
+.StoreConfirmModal .Modal-body {
+  padding-top: 24px;
+}
+.StoreConfirmBody {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.StoreConfirmIcon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+  overflow: hidden;
+
+  .GoodsIcon-fa,
+  .GoodsIcon-fallback {
+    font-size: 22px;
+    color: inherit;
+  }
+
+  .GoodsIcon-badge {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    font-size: 20px;
+    box-shadow: none;
+  }
+
+  .GoodsIcon-img,
+  .GoodsIcon-video {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+.StoreConfirmIcon--danger {
+  color: var(--alert-error-color);
+  background: color-mix(in srgb, var(--alert-error-color) 14%, transparent);
+}
+.StoreConfirmText {
+  min-width: 0;
+}
+.StoreConfirmTitle {
+  font-size: 15px;
+  font-weight: 600;
+  word-break: break-all;
+}
+.StoreConfirmDesc {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-color);
+}
 .StoreConfirmActions {
   display: flex;
   gap: 10px;
@@ -587,20 +821,29 @@
 
 /* 背包卡片：个人中心内容区较窄，用更紧凑的尺寸让一行能放更多商品 */
 .backpackItemContainer {
-  width: 200px;
+  width: 100%;
   height: 290px;
   padding: 12px;
 }
-@media (max-width: 576px) {
-  .backpackItemContainer {
-    width: 46%;
-    max-width: none;
-    height: auto;
-    min-height: 260px;
-  }
-}
 .Backpack-Body {
   gap: 12px;
+}
+@media @phone {
+  .Backpack-Body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .backpackItemContainer {
+    height: auto;
+    min-height: 230px;
+  }
+  .BackpackItem .StoreItem-icon {
+    height: 76px;
+    margin: 6px 0;
+  }
+  .BackpackItem-info {
+    font-size: 11px;
+  }
 }
 .BackpackItem .StoreItem-icon {
   height: 100px;

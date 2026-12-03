@@ -19,6 +19,12 @@ mattoid-store:
       goods-price: 价格
       goods-stock: 库存
       goods-stock-help: "0 表示无库存，-99 表示无限库存。"
+      goods-sold-count: 累计销量
+      goods-active-count: 当前在用
+      goods-active-count-unit: "{count} 人"
+      goods-total-stock: 总投放参考
+      goods-stock-sold-out: 已售罄
+      goods-stock-set-unlimited: 设为无限
       goods-discount: 折扣(%)
       goods-discount-limit: 折扣时限
       goods-discount-limit-unit: 单位
@@ -54,7 +60,10 @@ mattoid-store:
       section-plugin: 插件扩展设置
       section-item: 道具设置
       section-icon: 图标
-      goods-icon-hint: 支持图片地址、视频地址或装饰样式类名（如用户名颜色样式类）
+      goods-icon-hint: 支持图片地址、视频地址、Font Awesome 图标（如 fas fa-gift #f59e0b）或装饰样式类名
+      goods-icon-fa-color: 图标颜色
+      goods-icon-fa-bg: 徽章背景
+      goods-icon-color-reset: 重置颜色
       goods-purchase-limit-enable: 开启限购
       goods-purchase-limit-count: 限购数量
       goods-purchase-limit-period: 限购周期（0:终身限购）
@@ -131,6 +140,7 @@ mattoid-store:
       goods-renewed: 你的道具"{title}"已自动续期，点击查看资金交易记录
 
     error:
+      permission-denied: 无权访问该用户的商店数据
       insufficient-inventory: 库存不足
       user-balance-low: 用户余额不足
       limit-outtime-required: 限时商品必须设置大于 0 的有效天数
@@ -208,7 +218,7 @@ mattoid-store:
 
     item-cart-title: 商品名称
     item-cart-status: 支付状态
-    item-cart-price: 续费价格
+    item-cart-price: 商品原价
     item-cart-pay-amt: 支付金额
     item-cart-type: 商品类型
     item-cart-outtime: 到期时间
@@ -222,12 +232,15 @@ mattoid-store:
     item-use-type-consumable: 一次性道具
     item-use-type-limit: 限时道具
     backpack-use: 使用
+    backpack-use-confirm: 确定要使用该道具吗？
     backpack-cancel-use: 取消使用
+    backpack-cancel-use-confirm: 确定要取消使用该道具吗？
     backpack-remaining: 剩余 {count} 件
     backpack-equip: 佩戴
     backpack-unequip: 卸下
     backpack-in-use: 使用中
     backpack-cancel-subscribe: 取消订阅
+    backpack-cancel-subscribe-confirm: 取消订阅后，商品到期将不再自动续费，且无法在背包中重新开启订阅，确定要取消吗？
     backpack-cancel-subscribe-success: 已取消订阅「{title}」，到期后将自动失效并从背包中移除
     backpack-empty: 背包空空如也
     backpack-use-fail: 操作失败，请稍后重试

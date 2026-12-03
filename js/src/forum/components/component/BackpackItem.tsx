@@ -3,6 +3,8 @@ import Component, { ComponentAttrs } from 'flarum/common/Component';
 import type Mithril from 'mithril';
 import Button from 'flarum/common/components/Button';
 import Alert from 'flarum/common/components/Alert';
+import GoodsIcon from '../../../common/components/GoodsIcon';
+import BackpackConfirmModal from '../modal/BackpackConfirmModal';
 
 /**
  * 背包条目（商店商品卡片风格）
@@ -19,6 +21,7 @@ import Alert from 'flarum/common/components/Alert';
  */
 interface BackpackItemAttrs extends ComponentAttrs {
   item: StoreApiResource;
+  user?: any;
   onChanged?: () => void;
 }
 
@@ -27,6 +30,19 @@ export default class BackpackItem extends Component<BackpackItemAttrs> {
   /** 正在执行的操作（用于只在被点击的按钮上显示加载动画） */
   private loadingAction: 'use' | 'cancel' | 'decoration' | null = null;
 
+  isSelf(): boolean {
+    const actorId = app.session?.user ? String(app.session.user.id()) : null;
+    if (!actorId) return false;
+    if (this.attrs.user) {
+      return String(this.attrs.user.id()) === actorId;
+    }
+    const item = this.attrs.item?.attributes || {};
+    if (item.userId) {
+      return String(item.userId) === actorId;
+    }
+    return true;
+  }
+
   view(): Mithril.Children {
     // 每次渲染直接读 attrs，避免背包刷新后复用组件实例导致状态过期
     const item = this.attrs.item.attributes || {};
@@ -34,7 +50,7 @@ export default class BackpackItem extends Component<BackpackItemAttrs> {
     // 商品插件可整体替换背包条目（props: item / onChanged）
     const CustomItem = (app as any).storeRegistry?.backpackItem?.get(item.code);
     if (CustomItem) {
-      return <CustomItem item={item} onChanged={this.attrs.onChanged} />;
+      return <CustomItem item={item} user={this.attrs.user} isSelf={this.isSelf()} onChanged={this.attrs.onChanged} />;
     }
 
     const Panel = (app as any).storeRegistry?.backpackPanel?.get(item.code);
@@ -54,25 +70,13 @@ export default class BackpackItem extends Component<BackpackItemAttrs> {
           </span>
         </div>
         <div className="StoreItem-icon">
-          {icon ? (
-            isVideo ? (
-              <video autoplay loop muted playsinline>
-                <source src={icon} type="video/webm" />
-              </video>
-            ) : (
-              <img src={icon} alt={item.title || ''} />
-            )
-          ) : (
-            <span className="BackpackItem-iconPlaceholder">
-              <i className="fas fa-box" />
-            </span>
-          )}
+          <GoodsIcon icon={icon} title={item.title} />
         </div>
         <div className="BackpackItem-info">
           {this.renderSourceDetail(item)}
-          {Panel && <Panel item={item} />}
+          {Panel && <Panel item={item} user={this.attrs.user} isSelf={this.isSelf()} />}
         </div>
-        <div className="BackpackItem-actionsRow">{this.renderActions(item)}</div>
+        {this.isSelf() && <div className="BackpackItem-actionsRow">{this.renderActions(item)}</div>}
       </div>
     );
   }
@@ -112,6 +116,10 @@ export default class BackpackItem extends Component<BackpackItemAttrs> {
   }
 
   renderActions(item: any) {
+    if (!this.isSelf()) {
+      return null;
+    }
+
     if (item.source === 'store') {
       const label =
         item.useType === 'consumable'
@@ -190,11 +198,28 @@ export default class BackpackItem extends Component<BackpackItemAttrs> {
   }
 
   useStoreItem(item: any) {
+    if (!this.isSelf()) return;
+
+    const isCancelUse = item.useType !== 'consumable' && !!item.enable;
+    const titleKey = isCancelUse ? 'mattoid-store.lib.backpack-cancel-use' : 'mattoid-store.lib.backpack-use';
+    const messageKey = isCancelUse ? 'mattoid-store.lib.backpack-cancel-use-confirm' : 'mattoid-store.lib.backpack-use-confirm';
+
+    app.modal.show(BackpackConfirmModal, {
+      title: app.translator.trans(titleKey),
+      itemTitle: item.title,
+      message: app.translator.trans(messageKey),
+      icon: item.icon,
+      danger: false,
+      onConfirm: () => this.doUseStoreItem(item),
+    });
+  }
+
+  private doUseStoreItem(item: any): Promise<any> {
     this.loading = true;
     this.loadingAction = 'use';
     m.redraw();
 
-    app
+    return app
       .request({
         method: 'POST',
         url: app.forum.attribute('apiUrl') + '/store/backpack/use',
@@ -216,11 +241,24 @@ export default class BackpackItem extends Component<BackpackItemAttrs> {
   }
 
   cancelSubscribe(item: any) {
+    if (!this.isSelf()) return;
+
+    app.modal.show(BackpackConfirmModal, {
+      title: app.translator.trans('mattoid-store.lib.backpack-cancel-subscribe'),
+      itemTitle: item.title,
+      message: app.translator.trans('mattoid-store.lib.backpack-cancel-subscribe-confirm'),
+      icon: item.icon,
+      danger: true,
+      onConfirm: () => this.doCancelSubscribe(item),
+    });
+  }
+
+  private doCancelSubscribe(item: any): Promise<any> {
     this.loading = true;
     this.loadingAction = 'cancel';
     m.redraw();
 
-    app
+    return app
       .request({
         method: 'POST',
         url: app.forum.attribute('apiUrl') + '/store/backpack/cancel-subscribe',
@@ -246,6 +284,8 @@ export default class BackpackItem extends Component<BackpackItemAttrs> {
   }
 
   toggleDecoration(item: any, equip: boolean) {
+    if (!this.isSelf()) return;
+
     this.loading = true;
     this.loadingAction = 'decoration';
     m.redraw();
